@@ -161,10 +161,14 @@ nav.tabs{overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollbar{displa
 @media (max-width:400px){nav.tabs{gap:1px}nav.tabs button{font-size:.8rem;padding:9px 3px}nav.tabs .badge{margin-left:.15em;font-size:.68rem;min-width:1.3em;padding:0 .3em}}
 .bk-prog{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
 .bk-prog i{display:block;height:100%;background:var(--ok);border-radius:5px}
-.bk-search{position:relative;margin-top:12px}
+.bk-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:4px 16px}
+.bk-head h2{margin-bottom:6px}
+.bk-search{position:relative;flex:0 1 300px;min-width:0;margin:2px 0 8px auto}
+@media (max-width:520px){.bk-search{flex-basis:100%;margin-left:0}}
 .bk-search input{width:100%;min-height:42px;padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:1rem}
 .bk-search svg{position:absolute;left:11px;top:12px;width:17px;height:17px;color:var(--muted);pointer-events:none}
-.bk-qn{margin:6px 0 0;min-height:1.2em}
+.bk-qn{margin:6px 0 0}
+.bk-qn:empty{display:none}
 .bk-hide{display:none!important}
 .bk-sec h3{font-family:var(--display);font-weight:800;font-size:1.05rem;margin:0 0 6px;display:flex;align-items:center;gap:6px}
 .bk-sec h3 small{margin-left:auto;font-family:var(--body);font-weight:700;font-size:.8rem;color:var(--muted)}
@@ -910,12 +914,12 @@ function bkValHtml(b){var a=bkAmt(b.pay),st=b.payst,note=b.payNote?'<small> · '
   return '<div class="bk-plat bk-val"><span>'+lbl+':</span> '+(a?'<b>'+a+'</b>'+by+note:'<b>'+rich(esc(b.payNote))+'</b>'+by)+'</div>';}
 function bookingsHtml(dis){
   var B=state.bookings,n=B.length,done=n-bkLeft();
-  var h='<div class="card"><h2>Reservas</h2>';
-  if(!n)return h+'<p class="note">Aún no hay reservas en la lista.</p></div>';
-  h+='<p class="note" style="margin:0 0 8px">'+done+' de '+n+' listas. '+(readOnly?"":"Marca cada una cuando quede reservada y completa sus datos a medida que los tengas.")+'</p>';
-  h+='<div class="bk-prog"><i style="width:'+(n?done/n*100:0).toFixed(1)+'%"></i></div>';
+  var h='<div class="card">';
+  if(!n)return h+'<h2>Reservas</h2><p class="note">Aún no hay reservas en la lista.</p></div>';
+  h+='<div class="bk-head"><div><h2>Reservas</h2><p class="note" style="margin:0 0 8px">'+done+' de '+n+' listas. '+(readOnly?"":"Marca cada una cuando quede reservada y completa sus datos a medida que los tengas.")+'</p></div>';
   h+='<div class="bk-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'+
-     '<input type="search" id="bk-q" autocomplete="off" enterkeyhint="search" aria-label="Buscar en las reservas" placeholder="Buscar: Louvre, tren, Roma, Airbnb…" value="'+esc(bkQ||"")+'"></div><p class="note bk-qn" id="bk-qn" aria-live="polite"></p></div>';
+     '<input type="search" id="bk-q" autocomplete="off" enterkeyhint="search" aria-label="Buscar en las reservas" placeholder="Buscar: Louvre, tren, Roma, Airbnb…" value="'+esc(bkQ||"")+'"></div></div>';
+  h+='<div class="bk-prog"><i style="width:'+(n?done/n*100:0).toFixed(1)+'%"></i></div><p class="note bk-qn" id="bk-qn" aria-live="polite"></p></div>';
   h+='<div id="bk-cx">'+cancelHtml()+'</div>';
   bkGroups().forEach(function(g){
     var trip=/→/.test(g.sec), mode="";g.items.forEach(function(i){if(!mode&&B[i].mode)mode=B[i].mode;});
@@ -1204,5 +1208,5 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </body>
 </html>
 
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=20261208104742").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=20261208104924").catch(function(){});});}</script>
 </body></html>
