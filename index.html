@@ -165,7 +165,12 @@ nav.tabs{overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollbar{displa
 .bk-head h2{margin-bottom:6px}
 .bk-search{position:relative;flex:0 1 300px;min-width:0;margin:2px 0 8px auto}
 @media (max-width:520px){.bk-search{flex-basis:100%;margin-left:0}}
-.bk-search input{width:100%;min-height:42px;padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:1rem}
+.bk-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.bk-qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:var(--line);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.bk-qx:hover{background:var(--muted);color:var(--paper)}
+.bk-search .bk-qx svg{position:static;left:auto;top:auto;width:14px;height:14px;color:currentColor}
+.bk-qx[hidden]{display:none}
+.bk-search input{width:100%;min-height:42px;padding:9px 42px 9px 36px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:1rem}
 .bk-search svg{position:absolute;left:11px;top:12px;width:17px;height:17px;color:var(--muted);pointer-events:none}
 .bk-qn{margin:6px 0 0}
 .bk-qn:empty{display:none}
@@ -883,8 +888,11 @@ function applyBkFilter(){var main=document.getElementById("main");if(!main||tab!
       li.classList.toggle("bk-hide",!ok);if(ok){vis++;hits++;}});
     sec.classList.toggle("bk-hide",!vis);var add=sec.querySelector(".add");if(add)add.classList.toggle("bk-hide",ws.length>0);});
   var cx=document.getElementById("bk-cx");if(cx)cx.classList.toggle("bk-hide",ws.length>0);
+  var qx=document.getElementById("bk-qx");if(qx)qx.hidden=!bkQ;
   var qn=document.getElementById("bk-qn");if(qn)qn.textContent=ws.length?(hits?(hits===1?"1 reserva encontrada":hits+" reservas encontradas")+" de "+tot+".":"No hay reservas con «"+bkQ.trim()+"»."):"";}
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="bk-q"){bkQ=e.target.value;applyBkFilter();}});
+document.addEventListener("click",function(e){var x=e.target&&e.target.closest&&e.target.closest("#bk-qx");if(!x)return;e.preventDefault();bkQ="";var q=document.getElementById("bk-q");if(q){q.value="";q.focus({preventScroll:true});}applyBkFilter();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&e.target&&e.target.id==="bk-q"&&bkQ){bkQ="";e.target.value="";applyBkFilter();}});
 function bkLeft(){return (state.bookings||[]).filter(function(b){return !b.done;}).length;}
 function bkGroups(){var g=[];state.bookings.forEach(function(b,i){var last=g[g.length-1];if(last&&last.sec===b.sec)last.items.push(i);else g.push({sec:b.sec,items:[i]});});return g;}
 function bkInfoHtml(t){if(!t.trim())return '<p class="bk-info"><span class="bk-pend">Información pendiente</span></p>';
@@ -918,7 +926,7 @@ function bookingsHtml(dis){
   if(!n)return h+'<h2>Reservas</h2><p class="note">Aún no hay reservas en la lista.</p></div>';
   h+='<div class="bk-head"><div><h2>Reservas</h2><p class="note" style="margin:0 0 8px">'+done+' de '+n+' listas. '+(readOnly?"":"Marca cada una cuando quede reservada y completa sus datos a medida que los tengas.")+'</p></div>';
   h+='<div class="bk-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'+
-     '<input type="search" id="bk-q" autocomplete="off" enterkeyhint="search" aria-label="Buscar en las reservas" placeholder="Buscar: Louvre, tren, Roma, Airbnb…" value="'+esc(bkQ||"")+'"></div></div>';
+     '<input type="search" id="bk-q" autocomplete="off" enterkeyhint="search" aria-label="Buscar en las reservas" placeholder="Buscar: Louvre, tren, Roma, Airbnb…" value="'+esc(bkQ||"")+'"><button type="button" class="bk-qx" id="bk-qx" aria-label="Borrar la búsqueda" title="Borrar"'+(bkQ?'':' hidden')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>';
   h+='<div class="bk-prog"><i style="width:'+(n?done/n*100:0).toFixed(1)+'%"></i></div><p class="note bk-qn" id="bk-qn" aria-live="polite"></p></div>';
   h+='<div id="bk-cx">'+cancelHtml()+'</div>';
   bkGroups().forEach(function(g){
@@ -1208,5 +1216,5 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </body>
 </html>
 
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=20261208104924").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=20261208105409").catch(function(){});});}</script>
 </body></html>
