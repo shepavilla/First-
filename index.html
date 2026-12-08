@@ -161,6 +161,11 @@ nav.tabs{overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollbar{displa
 @media (max-width:400px){nav.tabs{gap:1px}nav.tabs button{font-size:.8rem;padding:9px 3px}nav.tabs .badge{margin-left:.15em;font-size:.68rem;min-width:1.3em;padding:0 .3em}}
 .bk-prog{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
 .bk-prog i{display:block;height:100%;background:var(--ok);border-radius:5px}
+.bk-search{position:relative;margin-top:12px}
+.bk-search input{width:100%;min-height:42px;padding:9px 12px 9px 36px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:1rem}
+.bk-search svg{position:absolute;left:11px;top:12px;width:17px;height:17px;color:var(--muted);pointer-events:none}
+.bk-qn{margin:6px 0 0;min-height:1.2em}
+.bk-hide{display:none!important}
 .bk-sec h3{font-family:var(--display);font-weight:800;font-size:1.05rem;margin:0 0 6px;display:flex;align-items:center;gap:6px}
 .bk-sec h3 small{margin-left:auto;font-family:var(--body);font-weight:700;font-size:.8rem;color:var(--muted)}
 .bk-sec.trip{background:var(--soft);border:1px dashed var(--line)}
@@ -495,7 +500,9 @@ function render(){
   h+='<main id="main">'+(tab==="itin"?switchHtml()+(view==="cal"?calHtml():itinHtml(dis)):tab==="plata"?budgetHtml():tab==="reservas"?bookingsHtml(dis):settingsHtml(dis))+'</main>';
   if(detail!=null&&state.days[detail])h+=sheetHtml(detail);else detail=null;
   document.body.classList.toggle("lock",detail!=null);
+  var bkF=document.activeElement&&document.activeElement.id==="bk-q";
   app.innerHTML=h;
+  if(tab==="reservas"){applyBkFilter();if(bkF){var q=document.getElementById("bk-q");if(q){q.focus({preventScroll:true});try{q.setSelectionRange(q.value.length,q.value.length);}catch(e){}}}}
   if(keep){var el=app.querySelector('[data-bind="'+keep+'"]');if(el){el.focus({preventScroll:true});try{if(selS!=null)el.setSelectionRange(selS,selE);}catch(e){}}}
   showStatus();updatePubBar();fitDates();
 }
@@ -862,6 +869,18 @@ function budgetHtml(){
 var BK_CATS=[["transporte","Transporte"],["alojamiento","Alojamiento"],["atraccion","Atracción"],["museo","Museo"],["restaurante","Restaurante"],["otro","Otro"]];
 var BK_NEED=[["ob","Obligatoria"],["rc","Recomendada"],["op","Opcional"]];
 var openBk=null;
+/* Buscador de reservas: filtra en pantalla por palabras (sin tildes ni mayúsculas); cada palabra debe aparecer en la reserva o en su grupo */
+var bkQ="";
+function bkNorm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function applyBkFilter(){var main=document.getElementById("main");if(!main||tab!=="reservas")return;
+  var ws=bkNorm(bkQ).split(/\s+/).filter(Boolean),hits=0,tot=0;
+  main.querySelectorAll("section.bk-sec").forEach(function(sec){var hd=bkNorm((sec.querySelector("h3")||{}).textContent),vis=0;
+    sec.querySelectorAll("li.bk").forEach(function(li){tot++;var t=hd+" "+bkNorm(li.textContent),ok=ws.every(function(w){return t.indexOf(w)>=0;});
+      li.classList.toggle("bk-hide",!ok);if(ok){vis++;hits++;}});
+    sec.classList.toggle("bk-hide",!vis);var add=sec.querySelector(".add");if(add)add.classList.toggle("bk-hide",ws.length>0);});
+  var cx=document.getElementById("bk-cx");if(cx)cx.classList.toggle("bk-hide",ws.length>0);
+  var qn=document.getElementById("bk-qn");if(qn)qn.textContent=ws.length?(hits?(hits===1?"1 reserva encontrada":hits+" reservas encontradas")+" de "+tot+".":"No hay reservas con «"+bkQ.trim()+"»."):"";}
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="bk-q"){bkQ=e.target.value;applyBkFilter();}});
 function bkLeft(){return (state.bookings||[]).filter(function(b){return !b.done;}).length;}
 function bkGroups(){var g=[];state.bookings.forEach(function(b,i){var last=g[g.length-1];if(last&&last.sec===b.sec)last.items.push(i);else g.push({sec:b.sec,items:[i]});});return g;}
 function bkInfoHtml(t){if(!t.trim())return '<p class="bk-info"><span class="bk-pend">Información pendiente</span></p>';
@@ -894,8 +913,10 @@ function bookingsHtml(dis){
   var h='<div class="card"><h2>Reservas</h2>';
   if(!n)return h+'<p class="note">Aún no hay reservas en la lista.</p></div>';
   h+='<p class="note" style="margin:0 0 8px">'+done+' de '+n+' listas. '+(readOnly?"":"Marca cada una cuando quede reservada y completa sus datos a medida que los tengas.")+'</p>';
-  h+='<div class="bk-prog"><i style="width:'+(n?done/n*100:0).toFixed(1)+'%"></i></div></div>';
-  h+=cancelHtml();
+  h+='<div class="bk-prog"><i style="width:'+(n?done/n*100:0).toFixed(1)+'%"></i></div>';
+  h+='<div class="bk-search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>'+
+     '<input type="search" id="bk-q" autocomplete="off" enterkeyhint="search" aria-label="Buscar en las reservas" placeholder="Buscar: Louvre, tren, Roma, Airbnb…" value="'+esc(bkQ||"")+'"></div><p class="note bk-qn" id="bk-qn" aria-live="polite"></p></div>';
+  h+='<div id="bk-cx">'+cancelHtml()+'</div>';
   bkGroups().forEach(function(g){
     var trip=/→/.test(g.sec), mode="";g.items.forEach(function(i){if(!mode&&B[i].mode)mode=B[i].mode;});
     var gd=g.items.filter(function(i){return B[i].done;}).length;
@@ -1183,5 +1204,5 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </body>
 </html>
 
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=20261208103929").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=20261208104742").catch(function(){});});}</script>
 </body></html>
